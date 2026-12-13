@@ -40,7 +40,7 @@ function renderLoans(){
  $("emptyLoans").hidden=list.length>0;
 }
 function renderPayments(){
- const rows=[...payments].reverse();$("paymentRows").innerHTML=rows.map(p=>{const l=loans.find(x=>x.id===p.loanId);return '<tr><td>'+dateLabel(p.date)+'</td><td>'+escapeHTML(l?.borrower||"Deleted loan")+'</td><td>#'+escapeHTML(p.loanId.slice(-7))+'</td><td class="money">'+money(p.amount)+'</td><td>'+escapeHTML(p.note||"—")+'</td></tr>'}).join("");$("emptyPayments").hidden=rows.length>0;
+ const rows=[...payments].reverse();$("paymentRows").innerHTML=rows.map(p=>{const l=loans.find(x=>x.id===p.loanId);return '<tr><td>'+dateLabel(p.date)+'</td><td>'+escapeHTML(l?.borrower||"Deleted loan")+'</td><td>#'+escapeHTML(p.loanId.slice(-7))+'</td><td class="money">'+money(p.amount)+'</td><td>'+escapeHTML(p.note||"—")+'</td><td>'+(p.screenshot?'<button class="mini-btn" data-payment-image="'+p.id+'">View receipt ↗</button>':"—")+'</td></tr>'}).join("");$("emptyPayments").hidden=rows.length>0;
 }
 function setView(view){
  currentView=view;document.querySelectorAll(".nav-link").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
@@ -65,10 +65,24 @@ function openAction(type,loan){
  extend:{title:"Extend loan duration",button:"Apply extension",fields:'<p style="font-size:11px;color:#7c879b;line-height:1.6">Current due date: <b>'+dateLabel(loan.dueDate)+'</b><br>Choose how many months to extend. Interest is recalculated using the new duration.</p><label>Additional months<input id="extraMonths" type="number" min="1" max="120" value="1" required></label>'},
  more:{title:"Loan options",button:"Close loan",fields:'<p style="font-size:11px;color:#7c879b;line-height:1.6">Outstanding balance: <b>'+money(balance(loan))+'</b></p><label>Choose action<select id="moreAction"><option value="close">Mark as closed</option><option value="reopen">Reopen loan</option><option value="delete">Delete loan and its payment history</option></select></label>'}
  };
- const c=cfg[type];$("actionTitle").textContent=c.title;$("actionSubmit").textContent=c.button;$("actionFields").innerHTML=c.fields;$("actionBackdrop").hidden=false;
+ const c=cfg[type];$("actionTitle").textContent=c.title;$("actionSubmit").textContent=c.button;$("actionFields").innerHTML=c.fields;if(type==="payment"){$("actionFields").insertAdjacentHTML("beforeend",'<label class="upload-label">Payment screenshot / receipt <span class="upload-hint">Optional · JPG, PNG or WEBP · up to 3 MB</span><input id="payScreenshot" type="file" accept="image/png,image/jpeg,image/webp"></label><div id="receiptPreview" class="receipt-preview" hidden></div>');$("payScreenshot").addEventListener("change",()=>{const file=$("payScreenshot").files[0],preview=$("receiptPreview");if(!file){preview.hidden=true;return}if(file.size>3*1024*1024){$("payScreenshot").value="";toast("Screenshot must be 3 MB or smaller");return}const reader=new FileReader();reader.onload=()=>{preview.innerHTML='<img alt="Payment screenshot preview" src="'+reader.result+'"><span>'+escapeHTML(file.name)+'</span>';preview.hidden=false};reader.readAsDataURL(file)})}$("actionBackdrop").hidden=false;
 }
-$("actionForm").addEventListener("submit",e=>{e.preventDefault();const type=e.currentTarget.dataset.type,id=$("actionLoanId").value,loan=loans.find(l=>l.id===id);if(!loan)return;
- if(type==="payment"){const amount=Number($("payAmount").value);if(amount>balance(loan)+.001){toast("Payment exceeds outstanding balance");return}const interestRemaining=Math.max(0,interestFor(loan)-payments.filter(p=>p.loanId===id).reduce((s,p)=>s+(p.interestPart||0),0));payments.push({id:"P"+Date.now(),loanId:id,amount,date:$("payDate").value,note:$("payNote").value.trim(),interestPart:Math.min(amount,interestRemaining)});if(balance(loan)-amount<.01)loan.status="closed";toast("Payment recorded")}
+$("actionForm").addEventListener("submit",async e=>{e.preventDefault();const type=e.currentTarget.dataset.type,id=$("actionLoanId").value,loan=loans.find(l=>l.id===id);if(!loan)return;
+ if(type==="payment"){
+  const amount=Number($("payAmount").value);
+  if(amount>balance(loan)+.001){toast("Payment exceeds outstanding balance");return}
+  const file=$("payScreenshot")?.files?.[0];let screenshot=null;
+  if(file){
+   if(file.size>3*1024*1024){toast("Screenshot must be 3 MB or smaller");return}
+   if(!["image/jpeg","image/png","image/webp"].includes(file.type)){toast("Please upload a JPG, PNG or WEBP image");return}
+   screenshot=await new Promise(resolve=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>resolve(null);reader.readAsDataURL(file)});
+   if(!screenshot){toast("Could not read screenshot. Please try again.");return}
+  }
+  const interestRemaining=Math.max(0,interestFor(loan)-payments.filter(p=>p.loanId===id).reduce((s,p)=>s+(p.interestPart||0),0));
+  payments.push({id:"P"+Date.now(),loanId:id,amount,date:$("payDate").value,note:$("payNote").value.trim(),interestPart:Math.min(amount,interestRemaining),screenshot});
+  if(balance(loan)-amount<.01)loan.status="closed";
+  toast(screenshot?"Payment and screenshot saved":"Payment recorded")
+ }
  if(type==="extend"){const extra=Number($("extraMonths").value);loan.duration+=extra;loan.dueDate=addMonths(loan.dueDate,extra);toast("Loan extended by "+extra+" month(s)")}
  if(type==="more"){const action=$("moreAction").value;if(action==="delete"){loans=loans.filter(l=>l.id!==id);payments=payments.filter(p=>p.loanId!==id);toast("Loan deleted")}else{loan.status=action==="close"?"closed":"active";toast(action==="close"?"Loan marked as closed":"Loan reopened")}}
  persist();$("actionBackdrop").hidden=true;render();
@@ -76,8 +90,8 @@ $("actionForm").addEventListener("submit",e=>{e.preventDefault();const type=e.cu
 function csvEscape(v){return '"'+String(v??"").replace(/"/g,'""')+'"'}
 function downloadCSV(name,headers,rows){const content=[headers,...rows].map(row=>row.map(csvEscape).join(",")).join("\r\n");const blob=new Blob(["\ufeff"+content],{type:"text/csv;charset=utf-8;"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);toast("CSV report downloaded")}
 function exportLoans(){downloadCSV("aunv-loan-register.csv",["Loan ID","Borrower","Phone","Principal","Interest rate %","Interest type","Duration months","Interest due","Total due","Paid","Outstanding","Start date","Due date","Status","Notes"],loans.map(l=>[l.id,l.borrower,l.phone,l.principal,l.rate,l.interestType,l.duration,interestFor(l),totalDue(l),paidFor(l),balance(l),l.startDate,l.dueDate,l.status,l.notes]))}
-function exportPayments(){downloadCSV("aunv-payment-register.csv",["Payment ID","Loan ID","Borrower","Date","Amount","Interest portion","Note"],payments.map(p=>[p.id,p.loanId,loans.find(l=>l.id===p.loanId)?.borrower||"",p.date,p.amount,p.interestPart,p.note]))}
-document.querySelectorAll(".nav-link").forEach(b=>b.addEventListener("click",()=>setView(b.dataset.view)));
+function exportPayments(){downloadCSV("aunv-payment-register.csv",["Payment ID","Loan ID","Borrower","Date","Amount","Interest portion","Note","Screenshot attached"],payments.map(p=>[p.id,p.loanId,loans.find(l=>l.id===p.loanId)?.borrower||"",p.date,p.amount,p.interestPart,p.note,p.screenshot?"Yes":"No"]))}
+$("paymentRows").addEventListener("click",e=>{const b=e.target.closest("[data-payment-image]");if(!b)return;const p=payments.find(x=>x.id===b.dataset.paymentImage);if(p?.screenshot){const w=window.open();if(w){w.document.write('<title>Payment receipt</title><img src="'+p.screenshot+'" style="max-width:100%;height:auto;display:block;margin:24px auto">');w.document.close()}else toast("Allow pop-ups to view the receipt")}});document.querySelectorAll(".nav-link").forEach(b=>b.addEventListener("click",()=>setView(b.dataset.view)));
 $("addTop").onclick=$("addHeading").onclick=()=>openLoanModal();$("closeModal").onclick=$("cancelModal").onclick=closeModal;
 $("closeAction").onclick=$("cancelAction").onclick=()=>$("actionBackdrop").hidden=true;
 $("modalBackdrop").addEventListener("click",e=>{if(e.target===$("modalBackdrop"))closeModal()});
