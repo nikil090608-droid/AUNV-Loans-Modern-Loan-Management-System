@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f8fc">
+  <meta name="description" content="AUNV Loans — a simple loan management dashboard.">
+  <title>AUNV Loans — Loan Management</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#"><span class="brand-mark">A</span><span><b>AUNV</b><small>LOANS</small></span></a>
+      <div class="side-label">WORKSPACE</div>
+      <nav class="nav">
+        <button class="nav-link active" data-view="overview"><span>▦</span> Overview</button>
+        <button class="nav-link" data-view="loans"><span>▤</span> All loans</button>
+        <button class="nav-link" data-view="active"><span>◷</span> Active loans</button>
+        <button class="nav-link" data-view="closed"><span>✓</span> Closed loans</button>
+      </nav>
+      <div class="side-label side-label-spaced">MANAGE</div>
+      <nav class="nav">
+        <button class="nav-link" data-view="payments"><span>↗</span> Payments</button>
+        <button class="nav-link" data-view="reports"><span>▥</span> Reports</button>
+      </nav>
+      <div class="sidebar-bottom"><div class="help-card"><div class="help-icon">✦</div><b>Stay on top of every loan</b><p>Track balances, due dates and payments in one place.</p></div><div class="profile"><div class="avatar">A</div><div><b>Workspace</b><small>Local demo</small></div><span class="profile-dots">•••</span></div></div>
+    </aside>
+    <main class="main">
+      <header class="topbar"><button class="mobile-menu" id="menuBtn" aria-label="Open menu">☰</button><div class="breadcrumb">Workspace <span>/</span> <b id="crumb">Overview</b></div><div class="top-actions"><span class="today" id="today"></span><button class="icon-btn" id="exportTop" title="Export CSV">⇩</button><button class="primary-btn" id="addTop">＋ Add loan</button></div></header>
+      <section class="page">
+        <div class="page-heading"><div><div class="eyebrow">YOUR FINANCIAL WORKSPACE</div><h1 id="pageTitle">Overview</h1><p id="pageSub">A clear picture of your lending activity.</p></div><button class="primary-btn heading-add" id="addHeading">＋ New loan</button></div>
+        <div class="stats-grid" id="stats">
+          <article class="stat-card"><div class="stat-top"><span>Total lent</span><span class="stat-icon blue">↗</span></div><strong id="totalLent">₹0</strong><small>Principal amount issued</small></article>
+          <article class="stat-card"><div class="stat-top"><span>Outstanding</span><span class="stat-icon amber">◷</span></div><strong id="outstanding">₹0</strong><small>Amount yet to be collected</small></article>
+          <article class="stat-card"><div class="stat-top"><span>Interest earned</span><span class="stat-icon green">％</span></div><strong id="interestEarned">₹0</strong><small>Interest received so far</small></article>
+          <article class="stat-card"><div class="stat-top"><span>Active loans</span><span class="stat-icon violet">▤</span></div><strong id="activeCount">0</strong><small id="closedCount">0 closed loans</small></article>
+        </div>
+        <div class="overview-grid" id="overviewPanels">
+          <section class="panel chart-panel"><div class="panel-head"><div><h2>Portfolio overview</h2><p>Principal and outstanding by loan</p></div><span class="soft-tag">All time</span></div><div class="chart-wrap"><div class="bar-chart" id="barChart"><div class="empty-state">Add your first loan to see your portfolio.</div></div></div></section>
+          <section class="panel"><div class="panel-head"><div><h2>Loan status</h2><p>Current portfolio split</p></div></div><div class="status-summary" id="statusSummary"></div></section>
+        </div>
+        <section class="panel table-panel" id="loanPanel"><div class="panel-head table-head"><div><h2 id="tableTitle">Recent loans</h2><p id="tableSub">Your latest loan records</p></div><div class="table-tools"><label class="search"><span>⌕</span><input id="searchInput" placeholder="Search loans..." aria-label="Search loans"></label><select id="statusFilter" aria-label="Filter by status"><option value="all">All status</option><option value="active">Active</option><option value="closed">Closed</option></select><button class="outline-btn" id="exportBtn">⇩ Export</button></div></div><div class="table-scroll"><table><thead><tr><th>LOAN / BORROWER</th><th>PRINCIPAL</th><th>INTEREST</th><th>OUTSTANDING</th><th>DUE DATE</th><th>STATUS</th><th></th></tr></thead><tbody id="loanRows"></tbody></table><div class="empty-state" id="emptyLoans">No loans yet. Add a loan to get started.</div></div></section>
+        <section class="panel" id="paymentsPanel" hidden><div class="panel-head"><div><h2>Payment history</h2><p>All recorded collections</p></div></div><div class="table-scroll"><table><thead><tr><th>DATE</th><th>BORROWER</th><th>LOAN ID</th><th>AMOUNT</th><th>NOTE</th></tr></thead><tbody id="paymentRows"></tbody></table><div class="empty-state" id="emptyPayments">No payments recorded yet.</div></div></section>
+        <section class="panel" id="reportsPanel" hidden><div class="panel-head"><div><h2>Reports & exports</h2><p>Download a copy of your loan records.</p></div></div><div class="report-cards"><div class="report-card"><div class="report-symbol">▤</div><h3>Loan register</h3><p>Export all loans with principal, interest, paid and outstanding amounts.</p><button class="outline-btn" id="reportLoans">Download CSV ↗</button></div><div class="report-card"><div class="report-symbol">↗</div><h3>Payment register</h3><p>Export every payment entry with date and borrower details.</p><button class="outline-btn" id="reportPayments">Download CSV ↗</button></div></div></section>
+        <footer class="footer"><span>© <span id="year"></span> AUNV Loans</span><span>Simple lending, clearly managed.</span></footer>
+      </section>
+    </main>
+  </div>
+  <div class="modal-backdrop" id="modalBackdrop" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-head"><div><div class="eyebrow">LOAN MANAGEMENT</div><h2 id="modalTitle">Add new loan</h2></div><button class="close-btn" id="closeModal" aria-label="Close">×</button></div><form id="loanForm"><input type="hidden" id="loanId"><div class="form-grid"><label class="full">Borrower name<input id="borrower" required placeholder="Enter full name"></label><label>Phone number<input id="phone" inputmode="tel" placeholder="Optional"></label><label>Principal amount (₹)<input id="principal" type="number" min="1" step="0.01" required placeholder="10000"></label><label>Interest rate (%)<input id="rate" type="number" min="0" step="0.01" value="2" required></label><label>Interest type<select id="interestType"><option value="monthly">Per month</option><option value="flat">Flat (one-time)</option></select></label><label>Start date<input id="startDate" type="date" required></label><label>Duration (months)<input id="duration" type="number" min="1" value="1" required></label><label class="full">Notes<textarea id="notes" rows="2" placeholder="Optional details"></textarea></label></div><div class="estimate" id="estimate">Estimated interest: ₹0 · Total due: ₹0</div><div class="modal-actions"><button type="button" class="outline-btn" id="cancelModal">Cancel</button><button class="primary-btn" type="submit">Save loan</button></div></form></section></div>
+  <div class="modal-backdrop" id="actionBackdrop" hidden><section class="modal compact-modal" role="dialog" aria-modal="true"><div class="modal-head"><div><div class="eyebrow">LOAN ACTION</div><h2 id="actionTitle">Record payment</h2></div><button class="close-btn" id="closeAction">×</button></div><form id="actionForm"><input type="hidden" id="actionLoanId"><div id="actionFields"></div><div class="modal-actions"><button type="button" class="outline-btn" id="cancelAction">Cancel</button><button class="primary-btn" type="submit" id="actionSubmit">Save</button></div></form></section></div>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
