@@ -21,7 +21,7 @@ function render(){
  const active=activeLoans(), closed=loans.filter(l=>l.status==="closed");
  $("totalLent").textContent=money(active.reduce((s,l)=>s+l.principal,0));
  $("outstanding").textContent=money(active.reduce((s,l)=>s+balance(l),0));
- $("interestEarned").textContent=money(payments.reduce((s,p)=>s+(p.interestPart||0),0)); $("outstandingInterest").textContent=money(active.reduce((s,l)=>s+Math.max(0,interestFor(l)-payments.filter(p=>p.loanId===l.id).reduce((sum,p)=>sum+(p.interestPart||0),0)),0));
+ $("interestEarned").textContent=money(payments.reduce((s,p)=>s+(p.interestPart||0),0)); const now=new Date(),monthKey=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0"); $("monthlyInterest").textContent=money(payments.filter(p=>String(p.date||"").slice(0,7)===monthKey).reduce((s,p)=>s+(p.interestPart||0),0)); $("outstandingInterest").textContent=money(active.reduce((s,l)=>s+Math.max(0,interestFor(l)-payments.filter(p=>p.loanId===l.id).reduce((sum,p)=>sum+(p.interestPart||0),0)),0));
  $("activeCount").textContent=active.length;$("closedCount").textContent=closed.length+" closed loans";
  renderChart();renderStatus();renderLoans();renderPayments();
 }
