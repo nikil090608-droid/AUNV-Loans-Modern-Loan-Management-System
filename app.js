@@ -1,0 +1,90 @@
+const $ = (id) => document.getElementById(id);
+const STORE_KEY = "aunv-loans-v1";
+let loans = loadLoans();
+let payments = JSON.parse(localStorage.getItem("aunv-payments-v1") || "[]");
+let currentView = "overview";
+let toastTimer;
+function loadLoans(){try{return JSON.parse(localStorage.getItem(STORE_KEY)||"[]")}catch{return []}}
+function persist(){localStorage.setItem(STORE_KEY,JSON.stringify(loans));localStorage.setItem("aunv-payments-v1",JSON.stringify(payments))}
+function money(n){return new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:2}).format(Number(n)||0)}
+function dateLabel(v){if(!v)return "—";return new Date(v+"T00:00:00").toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"})}
+function addMonths(date,months){const d=new Date(date+"T00:00:00");const day=d.getDate();d.setMonth(d.getMonth()+Number(months));if(d.getDate()<day)d.setDate(0);return d.toISOString().slice(0,10)}
+function interestFor(loan){return loan.interestType==="flat"?loan.principal*loan.rate/100:loan.principal*loan.rate/100*loan.duration}
+function totalDue(loan){return loan.principal+interestFor(loan)}
+function paidFor(loan){return payments.filter(p=>p.loanId===loan.id).reduce((s,p)=>s+p.amount,0)}
+function balance(loan){return Math.max(0,totalDue(loan)-paidFor(loan))}
+function activeLoans(){return loans.filter(l=>l.status!=="closed")}
+function toast(msg){const el=$("toast");el.textContent=msg;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2600)}
+function escapeHTML(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function render(){
+ const active=activeLoans(), closed=loans.filter(l=>l.status==="closed");
+ $("totalLent").textContent=money(loans.reduce((s,l)=>s+l.principal,0));
+ $("outstanding").textContent=money(active.reduce((s,l)=>s+balance(l),0));
+ $("interestEarned").textContent=money(payments.reduce((s,p)=>s+(p.interestPart||0),0));
+ $("activeCount").textContent=active.length;$("closedCount").textContent=closed.length+" closed loans";
+ renderChart();renderStatus();renderLoans();renderPayments();
+}
+function renderChart(){
+ const items=[...loans].slice(-5);const max=Math.max(1,...items.map(l=>totalDue(l)));
+ $("barChart").innerHTML=items.length?items.map(l=>{const principal=Math.max(3,l.principal/max*100),out=Math.max(3,balance(l)/max*100);return '<div class="bar-group"><div class="bar-pair"><div class="bar" style="height:'+principal+'%"></div><div class="bar out" style="height:'+out+'%"></div></div><span class="bar-label">'+escapeHTML(l.borrower.split(" ")[0])+'</span></div>'}).join(""):'<div class="empty-state">Add your first loan to see your portfolio.</div>';
+}
+function renderStatus(){
+ const a=activeLoans().length,c=loans.length-a,all=Math.max(1,loans.length);
+ $("statusSummary").innerHTML=[["Active loans",a,""],["Closed loans",c,"green-bar"],["Total records",loans.length,"gray-bar"]].map(([label,n,cls])=>'<div><div class="status-line"><span>'+label+'</span><span>'+n+'</span></div><div class="progress '+cls+'"><i style="width:'+(n/all*100)+'%"></i></div></div>').join("");
+}
+function renderLoans(){
+ const q=$("searchInput").value.toLowerCase(),filter=$("statusFilter").value;
+ let list=[...loans].filter(l=>(currentView==="active"?l.status!=="closed":currentView==="closed"?l.status==="closed":true)).filter(l=>filter==="all"||l.status===filter).filter(l=>(l.borrower+" "+l.phone+" "+l.id).toLowerCase().includes(q));
+ if(currentView==="overview")list=list.slice(-6).reverse();else list.reverse();
+ $("loanRows").innerHTML=list.map(l=>'<tr><td><div class="borrower-cell"><div class="borrower-avatar">'+escapeHTML(l.borrower.trim().charAt(0).toUpperCase())+'</div><div><div class="borrower-name">'+escapeHTML(l.borrower)+'</div><div class="borrower-id">#'+escapeHTML(l.id.slice(-7))+'</div></div></div></td><td class="money">'+money(l.principal)+'</td><td>'+money(interestFor(l))+'</td><td class="money">'+money(balance(l))+'</td><td>'+dateLabel(l.dueDate)+'</td><td><span class="status-pill '+l.status+'">'+(l.status==="closed"?"Closed":"Active")+'</span></td><td><div class="row-actions"><button class="mini-btn" data-action="payment" data-id="'+l.id+'" title="Record payment">＋ Pay</button><button class="mini-btn" data-action="extend" data-id="'+l.id+'" title="Extend loan">↗</button><button class="mini-btn" data-action="edit" data-id="'+l.id+'" title="Edit loan">Edit</button><button class="mini-btn" data-action="more" data-id="'+l.id+'" title="More actions">•••</button></div></td></tr>').join("");
+ $("emptyLoans").hidden=list.length>0;
+}
+function renderPayments(){
+ const rows=[...payments].reverse();$("paymentRows").innerHTML=rows.map(p=>{const l=loans.find(x=>x.id===p.loanId);return '<tr><td>'+dateLabel(p.date)+'</td><td>'+escapeHTML(l?.borrower||"Deleted loan")+'</td><td>#'+escapeHTML(p.loanId.slice(-7))+'</td><td class="money">'+money(p.amount)+'</td><td>'+escapeHTML(p.note||"—")+'</td></tr>'}).join("");$("emptyPayments").hidden=rows.length>0;
+}
+function setView(view){
+ currentView=view;document.querySelectorAll(".nav-link").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
+ const names={overview:"Overview",loans:"All loans",active:"Active loans",closed:"Closed loans",payments:"Payments",reports:"Reports"};
+ $("crumb").textContent=names[view];$("pageTitle").textContent=names[view];$("pageSub").textContent=({overview:"A clear picture of your lending activity.",loans:"Manage every loan in your portfolio.",active:"Keep track of loans that are still open.",closed:"Your completed loan records.",payments:"Review all collections recorded so far.",reports:"Export and review your lending records."})[view];
+ $("overviewPanels").hidden=!["overview","loans","active","closed"].includes(view);$("loanPanel").hidden=["payments","reports"].includes(view);$("paymentsPanel").hidden=view!=="payments";$("reportsPanel").hidden=view!=="reports";$("stats").hidden=view==="reports";
+ $("tableTitle").textContent=view==="overview"?"Recent loans":names[view];$("tableSub").textContent=view==="overview"?"Your latest loan records":"Search and manage your loan records";$("searchInput").value="";$("statusFilter").value="all";renderLoans();$("sidebar").classList.remove("open");
+}
+function openLoanModal(loan){
+ $("loanForm").reset();$("loanId").value=loan?.id||"";$("modalTitle").textContent=loan?"Edit loan":"Add new loan";
+ $("borrower").value=loan?.borrower||"";$("phone").value=loan?.phone||"";$("principal").value=loan?.principal??"";$("rate").value=loan?.rate??2;$("interestType").value=loan?.interestType||"monthly";$("startDate").value=loan?.startDate||new Date().toISOString().slice(0,10);$("duration").value=loan?.duration||1;$("notes").value=loan?.notes||"";
+ updateEstimate();$("modalBackdrop").hidden=false;$("borrower").focus();
+}
+function updateEstimate(){const p=Number($("principal").value)||0,r=Number($("rate").value)||0,d=Number($("duration").value)||0;const i=$("interestType").value==="flat"?p*r/100:p*r/100*d;$("estimate").textContent="Estimated interest: "+money(i)+" · Total due: "+money(p+i)}
+function closeModal(){$("modalBackdrop").hidden=true}
+$("loanForm").addEventListener("submit",e=>{e.preventDefault();const id=$("loanId").value;const loan={id:id||("LN"+Date.now()),borrower:$("borrower").value.trim(),phone:$("phone").value.trim(),principal:Number($("principal").value),rate:Number($("rate").value),interestType:$("interestType").value,startDate:$("startDate").value,duration:Number($("duration").value),dueDate:addMonths($("startDate").value,$("duration").value),notes:$("notes").value.trim(),status:id?(loans.find(l=>l.id===id)?.status||"active"):"active"};if(id)loans=loans.map(l=>l.id===id?loan:l);else loans.push(loan);persist();closeModal();render();toast(id?"Loan updated":"Loan created successfully")});
+["principal","rate","duration","interestType"].forEach(id=>$(id).addEventListener("input",updateEstimate));
+function openAction(type,loan){
+ $("actionForm").dataset.type=type;$("actionLoanId").value=loan.id;
+ const cfg={
+ payment:{title:"Record a payment",button:"Save payment",fields:'<label>Payment amount (₹)<input id="payAmount" type="number" min="0.01" step="0.01" max="'+balance(loan)+'" required placeholder="Amount received"></label><label>Payment date<input id="payDate" type="date" value="'+new Date().toISOString().slice(0,10)+'" required></label><label>Note / reference<input id="payNote" placeholder="Optional reference"></label>'},
+ extend:{title:"Extend loan duration",button:"Apply extension",fields:'<p style="font-size:11px;color:#7c879b;line-height:1.6">Current due date: <b>'+dateLabel(loan.dueDate)+'</b><br>Choose how many months to extend. Interest is recalculated using the new duration.</p><label>Additional months<input id="extraMonths" type="number" min="1" max="120" value="1" required></label>'},
+ more:{title:"Loan options",button:"Close loan",fields:'<p style="font-size:11px;color:#7c879b;line-height:1.6">Outstanding balance: <b>'+money(balance(loan))+'</b></p><label>Choose action<select id="moreAction"><option value="close">Mark as closed</option><option value="reopen">Reopen loan</option><option value="delete">Delete loan and its payment history</option></select></label>'}
+ };
+ const c=cfg[type];$("actionTitle").textContent=c.title;$("actionSubmit").textContent=c.button;$("actionFields").innerHTML=c.fields;$("actionBackdrop").hidden=false;
+}
+$("actionForm").addEventListener("submit",e=>{e.preventDefault();const type=e.currentTarget.dataset.type,id=$("actionLoanId").value,loan=loans.find(l=>l.id===id);if(!loan)return;
+ if(type==="payment"){const amount=Number($("payAmount").value);if(amount>balance(loan)+.001){toast("Payment exceeds outstanding balance");return}const interestRemaining=Math.max(0,interestFor(loan)-payments.filter(p=>p.loanId===id).reduce((s,p)=>s+(p.interestPart||0),0));payments.push({id:"P"+Date.now(),loanId:id,amount,date:$("payDate").value,note:$("payNote").value.trim(),interestPart:Math.min(amount,interestRemaining)});if(balance(loan)-amount<.01)loan.status="closed";toast("Payment recorded")}
+ if(type==="extend"){const extra=Number($("extraMonths").value);loan.duration+=extra;loan.dueDate=addMonths(loan.dueDate,extra);toast("Loan extended by "+extra+" month(s)")}
+ if(type==="more"){const action=$("moreAction").value;if(action==="delete"){loans=loans.filter(l=>l.id!==id);payments=payments.filter(p=>p.loanId!==id);toast("Loan deleted")}else{loan.status=action==="close"?"closed":"active";toast(action==="close"?"Loan marked as closed":"Loan reopened")}}
+ persist();$("actionBackdrop").hidden=true;render();
+});
+function csvEscape(v){return '"'+String(v??"").replace(/"/g,'""')+'"'}
+function downloadCSV(name,headers,rows){const content=[headers,...rows].map(row=>row.map(csvEscape).join(",")).join("\r\n");const blob=new Blob(["\ufeff"+content],{type:"text/csv;charset=utf-8;"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);toast("CSV report downloaded")}
+function exportLoans(){downloadCSV("aunv-loan-register.csv",["Loan ID","Borrower","Phone","Principal","Interest rate %","Interest type","Duration months","Interest due","Total due","Paid","Outstanding","Start date","Due date","Status","Notes"],loans.map(l=>[l.id,l.borrower,l.phone,l.principal,l.rate,l.interestType,l.duration,interestFor(l),totalDue(l),paidFor(l),balance(l),l.startDate,l.dueDate,l.status,l.notes]))}
+function exportPayments(){downloadCSV("aunv-payment-register.csv",["Payment ID","Loan ID","Borrower","Date","Amount","Interest portion","Note"],payments.map(p=>[p.id,p.loanId,loans.find(l=>l.id===p.loanId)?.borrower||"",p.date,p.amount,p.interestPart,p.note]))}
+document.querySelectorAll(".nav-link").forEach(b=>b.addEventListener("click",()=>setView(b.dataset.view)));
+$("addTop").onclick=$("addHeading").onclick=()=>openLoanModal();$("closeModal").onclick=$("cancelModal").onclick=closeModal;
+$("closeAction").onclick=$("cancelAction").onclick=()=>$("actionBackdrop").hidden=true;
+$("modalBackdrop").addEventListener("click",e=>{if(e.target===$("modalBackdrop"))closeModal()});
+$("actionBackdrop").addEventListener("click",e=>{if(e.target===$("actionBackdrop"))$("actionBackdrop").hidden=true});
+$("loanRows").addEventListener("click",e=>{const b=e.target.closest("[data-action]");if(!b)return;const loan=loans.find(l=>l.id===b.dataset.id);if(!loan)return;if(b.dataset.action==="edit")openLoanModal(loan);else openAction(b.dataset.action,loan)});
+$("searchInput").addEventListener("input",renderLoans);$("statusFilter").addEventListener("change",renderLoans);
+$("exportBtn").onclick=$("exportTop").onclick=$("reportLoans").onclick=exportLoans;$("reportPayments").onclick=exportPayments;
+$("menuBtn").onclick=()=>$("sidebar").classList.toggle("open");
+$("today").textContent=new Date().toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short",year:"numeric"});$("year").textContent=new Date().getFullYear();
+render();setView("overview");
