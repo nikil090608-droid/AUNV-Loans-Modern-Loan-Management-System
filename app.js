@@ -19,9 +19,9 @@ function toast(msg){const el=$("toast");el.textContent=msg;el.classList.add("sho
 function escapeHTML(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function render(){
  const active=activeLoans(), closed=loans.filter(l=>l.status==="closed");
- $("totalLent").textContent=money(loans.reduce((s,l)=>s+l.principal,0));
+ $("totalLent").textContent=money(active.reduce((s,l)=>s+l.principal,0));
  $("outstanding").textContent=money(active.reduce((s,l)=>s+balance(l),0));
- $("interestEarned").textContent=money(payments.reduce((s,p)=>s+(p.interestPart||0),0));
+ $("interestEarned").textContent=money(payments.reduce((s,p)=>s+(p.interestPart||0),0)); $("outstandingInterest").textContent=money(active.reduce((s,l)=>s+Math.max(0,interestFor(l)-payments.filter(p=>p.loanId===l.id).reduce((sum,p)=>sum+(p.interestPart||0),0)),0));
  $("activeCount").textContent=active.length;$("closedCount").textContent=closed.length+" closed loans";
  renderChart();renderStatus();renderLoans();renderPayments();
 }
