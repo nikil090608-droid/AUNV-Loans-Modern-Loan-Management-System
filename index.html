@@ -11,6 +11,19 @@
   <link rel="icon" type="image/jpeg" href="assets/aun-logo.jpg">\n  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <div class="lock-screen" id="appLock">
+    <form class="lock-card" id="loginForm">
+      <img src="assets/aun-logo.jpg" alt="AUN emblem" class="lock-logo">
+      <div class="lock-eyebrow">AUNV LOANS</div>
+      <h1>Welcome back</h1>
+      <p>Sign in to access your lending workspace.</p>
+      <label>Username<input id="lockUsername" autocomplete="username" required placeholder="Enter username"></label>
+      <label>Password<input id="lockPassword" type="password" autocomplete="current-password" required placeholder="Enter password"></label>
+      <p class="lock-error" id="lockError" role="alert" hidden>Incorrect username or password. Please try again.</p>
+      <button class="primary-btn lock-submit" type="submit">Unlock dashboard</button>
+      <small>Basic app lock · This is not server-side security.</small>
+    </form>
+  </div>
   <div class="app-shell">
     <aside class="sidebar" id="sidebar">
       <a class="brand" href="#"><img class="brand-logo" src="assets/aun-logo.jpg" alt="AUN emblem"><span><b>AUN</b><small>LOANS</small></span></a>
@@ -29,7 +42,7 @@
       <div class="sidebar-bottom"><div class="help-card"><div class="help-icon">✦</div><b>Stay on top of every loan</b><p>Track balances, due dates and payments in one place.</p></div><div class="profile"><div class="avatar">A</div><div><b>Workspace</b><small>Local demo</small></div><span class="profile-dots">•••</span></div></div>
     </aside>
     <main class="main">
-      <header class="topbar"><button class="mobile-menu" id="menuBtn" aria-label="Open menu">☰</button><div class="breadcrumb">Workspace <span>/</span> <b id="crumb">Overview</b></div><div class="top-actions"><span class="today" id="today"></span><button class="icon-btn" id="exportTop" title="Export CSV">⇩</button><button class="primary-btn" id="addTop">＋ Add loan</button></div></header>
+      <header class="topbar"><button class="mobile-menu" id="menuBtn" aria-label="Open menu">☰</button><div class="breadcrumb">Workspace <span>/</span> <b id="crumb">Overview</b></div><div class="top-actions"><span class="today" id="today"></span><button class="outline-btn" id="lockNow" type="button">Lock</button><button class="icon-btn" id="exportTop" title="Export CSV">⇩</button><button class="primary-btn" id="addTop">＋ Add loan</button></div></header>
       <section class="page">
         <div class="page-heading"><div><div class="eyebrow">YOUR FINANCIAL WORKSPACE</div><h1 id="pageTitle">Overview</h1><p id="pageSub">A clear picture of your lending activity.</p></div><button class="primary-btn heading-add" id="addHeading">＋ New loan</button></div>
         <div class="stats-grid" id="stats">
