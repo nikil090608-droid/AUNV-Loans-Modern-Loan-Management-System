@@ -110,20 +110,28 @@ $("today").textContent=new Date().toLocaleDateString("en-IN",{weekday:"short",da
 render();setView("overview");
 
 
-/* Basic convenience lock only. Client-side checks can be bypassed. */
+/* Basic convenience lock and local password settings. */
 (function setupBasicAppLock(){
+ const DEFAULT_HASH="88bc475ec9844d05a8a7c7f132cbcbf3ccffce77c465551f7a36ec0e5df24f6b";
+ const PASSWORD_KEY="aunv-login-password-hash";
  const lock=document.getElementById("appLock"),form=document.getElementById("loginForm");
  const error=document.getElementById("lockError"),shell=document.querySelector(".app-shell");
+ const passwordBackdrop=document.getElementById("passwordBackdrop");
+ const passwordForm=document.getElementById("passwordForm");
+ const passwordError=document.getElementById("passwordError");
  if(!lock||!form||!shell)return;
+ const hashPassword=async value=>{
+  const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value));
+  return Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,"0")).join("");
+ };
+ const currentHash=()=>localStorage.getItem(PASSWORD_KEY)||DEFAULT_HASH;
  shell.style.visibility="hidden";
  form.addEventListener("submit",async event=>{
   event.preventDefault();
   const username=document.getElementById("lockUsername").value.trim();
   const password=document.getElementById("lockPassword").value;
-  const bytes=new TextEncoder().encode(password);
-  const digest=await crypto.subtle.digest("SHA-256",bytes);
-  const hash=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,"0")).join("");
-  if(username==="varshuamma"&&hash==="88bc475ec9844d05a8a7c7f132cbcbf3ccffce77c465551f7a36ec0e5df24f6b"){
+  const hash=await hashPassword(password);
+  if(username==="varshuamma"&&hash===currentHash()){
    error.hidden=true;lock.hidden=true;shell.style.visibility="visible";
    document.getElementById("lockPassword").value="";
   }else{error.hidden=false;document.getElementById("lockPassword").value="";document.getElementById("lockPassword").focus()}
@@ -131,5 +139,31 @@ render();setView("overview");
  document.getElementById("lockNow")?.addEventListener("click",()=>{
   shell.style.visibility="hidden";lock.hidden=false;form.reset();error.hidden=true;
   document.getElementById("lockUsername").focus();
+ });
+ const closePassword=()=>{
+  if(passwordBackdrop)passwordBackdrop.hidden=true;
+  passwordForm?.reset();
+  if(passwordError){passwordError.hidden=true;passwordError.textContent=""}
+ };
+ document.getElementById("changePasswordBtn")?.addEventListener("click",()=>{
+  if(passwordBackdrop)passwordBackdrop.hidden=false;
+  document.getElementById("currentPassword")?.focus();
+ });
+ document.getElementById("closePasswordModal")?.addEventListener("click",closePassword);
+ document.getElementById("cancelPassword")?.addEventListener("click",closePassword);
+ passwordBackdrop?.addEventListener("click",event=>{if(event.target===passwordBackdrop)closePassword()});
+ passwordForm?.addEventListener("submit",async event=>{
+  event.preventDefault();
+  const current=document.getElementById("currentPassword").value;
+  const next=document.getElementById("newPassword").value;
+  const confirm=document.getElementById("confirmPassword").value;
+  const showError=message=>{passwordError.textContent=message;passwordError.hidden=false};
+  if(await hashPassword(current)!==currentHash()){showError("Current password is incorrect.");return}
+  if(next.length<4){showError("New password must be at least 4 characters.");return}
+  if(next!==confirm){showError("New password and confirmation do not match.");return}
+  if(next===current){showError("Choose a password different from your current password.");return}
+  localStorage.setItem(PASSWORD_KEY,await hashPassword(next));
+  closePassword();
+  toast("Password changed successfully. Use the new password next time you log in.");
  });
 })();
