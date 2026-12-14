@@ -108,3 +108,28 @@ $("exportBtn").onclick=$("exportTop").onclick=$("reportLoans").onclick=exportLoa
 $("menuBtn").onclick=()=>$("sidebar").classList.toggle("open");
 $("today").textContent=new Date().toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short",year:"numeric"});$("year").textContent=new Date().getFullYear();
 render();setView("overview");
+
+
+/* Basic convenience lock only. Client-side checks can be bypassed. */
+(function setupBasicAppLock(){
+ const lock=document.getElementById("appLock"),form=document.getElementById("loginForm");
+ const error=document.getElementById("lockError"),shell=document.querySelector(".app-shell");
+ if(!lock||!form||!shell)return;
+ shell.style.visibility="hidden";
+ form.addEventListener("submit",async event=>{
+  event.preventDefault();
+  const username=document.getElementById("lockUsername").value.trim();
+  const password=document.getElementById("lockPassword").value;
+  const bytes=new TextEncoder().encode(password);
+  const digest=await crypto.subtle.digest("SHA-256",bytes);
+  const hash=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,"0")).join("");
+  if(username==="varshuamma"&&hash==="88bc475ec9844d05a8a7c7f132cbcbf3ccffce77c465551f7a36ec0e5df24f6b"){
+   error.hidden=true;lock.hidden=true;shell.style.visibility="visible";
+   document.getElementById("lockPassword").value="";
+  }else{error.hidden=false;document.getElementById("lockPassword").value="";document.getElementById("lockPassword").focus()}
+ });
+ document.getElementById("lockNow")?.addEventListener("click",()=>{
+  shell.style.visibility="hidden";lock.hidden=false;form.reset();error.hidden=true;
+  document.getElementById("lockUsername").focus();
+ });
+})();
