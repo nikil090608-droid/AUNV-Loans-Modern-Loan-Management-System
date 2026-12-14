@@ -11,6 +11,7 @@ function dateLabel(v){if(!v)return "—";return new Date(v+"T00:00:00").toLocale
 function addMonths(date,months){const d=new Date(date+"T00:00:00");const day=d.getDate();d.setMonth(d.getMonth()+Number(months));if(d.getDate()<day)d.setDate(0);return d.toISOString().slice(0,10)}
 function monthsBetweenCeil(start,end){const a=new Date(start+"T00:00:00"),b=new Date(end+"T00:00:00");if(isNaN(a)||isNaN(b)||b<=a)return 1;let months=(b.getFullYear()-a.getFullYear())*12+(b.getMonth()-a.getMonth());if(b.getDate()>a.getDate())months++;return Math.max(1,months)}
 function interestFor(loan){if(loan.interestType==="flat")return loan.principal*loan.rate/100;const months=loan.startDate&&loan.dueDate?monthsBetweenCeil(loan.startDate,loan.dueDate):(Number(loan.duration)||1);return loan.principal*loan.rate/100*months}
+function monthlyInterestForMonth(loan,monthKey){const startMonth=(loan.startDate||"").slice(0,7),dueMonth=(loan.dueDate||loan.startDate||"").slice(0,7);if(!startMonth||!dueMonth||monthKey<startMonth||monthKey>dueMonth)return 0;return (Number(loan.principal)||0)*(Number(loan.rate)||0)/100}
 function totalDue(loan){return loan.principal+interestFor(loan)}
 function paidFor(loan){return payments.filter(p=>p.loanId===loan.id).reduce((s,p)=>s+p.amount,0)}
 function balance(loan){return Math.max(0,totalDue(loan)-paidFor(loan))}
@@ -22,14 +23,14 @@ function render(){
  const active=activeLoans(), closed=loans.filter(l=>l.status==="closed");
  $("totalLent").textContent=money(active.reduce((s,l)=>s+l.principal,0));
  $("outstanding").textContent=money(active.reduce((s,l)=>s+balance(l),0));
- const now=new Date(),todayKey=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0"); const monthAccruingLoans=active.filter(l=>l.startDate&&l.startDate<=todayKey); const monthKey=todayKey.slice(0,7); $("monthlyInterest").textContent=money(payments.filter(p=>(p.date||"").slice(0,7)===monthKey).reduce((s,p)=>s+(p.interestPart||0),0)); $("outstandingInterest").textContent=money(active.reduce((s,l)=>s+Math.max(0,interestFor(l)-payments.filter(p=>p.loanId===l.id).reduce((sum,p)=>sum+(p.interestPart||0),0)),0));
+ const now=new Date(),monthKey=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0"); $("monthlyInterest").textContent=money(active.reduce((sum,l)=>sum+monthlyInterestForMonth(l,monthKey),0)); $("outstandingInterest").textContent=money(active.reduce((s,l)=>s+Math.max(0,interestFor(l)-payments.filter(p=>p.loanId===l.id).reduce((sum,p)=>sum+(p.interestPart||0),0)),0));
  $("activeCount").textContent=active.length;$("closedCount").textContent=closed.length+" closed loans";
  renderChart();renderStatus();renderLoans();renderPayments();
 }
 function renderChart(){
  const now=new Date(),months=[];
  for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);months.push({key:d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"),label:d.toLocaleDateString("en-IN",{month:"short",year:"2-digit"})})}
- const values=months.map(m=>({ ...m, amount:loans.reduce((sum,l)=>{const from=(l.startDate||"").slice(0,7),to=(l.dueDate||l.startDate||"").slice(0,7);return sum+(from&&to&&m.key>=from&&m.key<=to?(Number(l.principal)||0)*(Number(l.rate)||0)/100:0)},0)}));
+ const values=months.map(m=>({ ...m, amount:activeLoans().reduce((sum,l)=>sum+monthlyInterestForMonth(l,m.key),0)}));
  const max=Math.max(1,...values.map(v=>v.amount));
  $("barChart").innerHTML=values.map(v=>'<div class="bar-group"><div class="bar-pair"><div class="bar" style="height:'+Math.max(2,v.amount/max*100)+'%"></div></div><span class="bar-label">'+money(v.amount)+'</span><span class="bar-label">'+v.label+'</span></div>').join("");
 }
