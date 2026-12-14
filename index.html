@@ -24,6 +24,19 @@
       <small>Basic app lock · This is not server-side security.</small>
     </form>
   </div>
+  <div class="lock-screen" id="appLock">
+    <form class="lock-card" id="loginForm">
+      <img src="assets/aun-logo.jpg" alt="AUN emblem" class="lock-logo">
+      <div class="lock-eyebrow">AUNV LOANS</div>
+      <h1>Welcome back</h1>
+      <p>Sign in to access your lending workspace.</p>
+      <label>Username<input id="lockUsername" autocomplete="username" required placeholder="Enter username"></label>
+      <label>Password<input id="lockPassword" type="password" autocomplete="current-password" required placeholder="Enter password"></label>
+      <p class="lock-error" id="lockError" role="alert" hidden>Incorrect username or password. Please try again.</p>
+      <button class="primary-btn lock-submit" type="submit">Unlock dashboard</button>
+      <small>Basic app lock · Not server-side security.</small>
+    </form>
+  </div>
   <div class="app-shell">
     <aside class="sidebar" id="sidebar">
       <a class="brand" href="#"><img class="brand-logo" src="assets/aun-logo.jpg" alt="AUN emblem"><span><b>AUN</b><small>LOANS</small></span></a>
