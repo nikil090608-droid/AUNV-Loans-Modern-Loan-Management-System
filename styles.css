@@ -5,3 +5,34 @@
 .overdue-row{background:#fff7f7}.overdue-row td{border-top-color:#ffe1e1}.overdue-date{color:#c62828!important;font-weight:800}.status-pill.overdue{background:#ffe8e8;color:#c62828}.delete-closed-btn{border-color:#ffd2d2;color:#c62828;background:#fff7f7}.delete-closed-btn:hover{background:#ffe8e8;border-color:#efaaaa;color:#a91f1f}
 
 .brand-logo{width:48px;height:48px;flex:0 0 48px;object-fit:cover;border-radius:50%;border:2px solid #d7ae48;box-shadow:0 3px 12px rgba(177,133,42,.2)}
+
+
+/* AUN luxury finance theme */
+:root{--ink:#f3edda;--muted:#9ba99e;--line:#344a36;--paper:#020b06;--white:#06190f;--blue:#e8b83e;--blue-dark:#f3c653;--green:#d9ad36;--amber:#e6b83e;--shadow:0 12px 34px rgba(0,0,0,.24)}
+body{background:#020b06;color:#f3edda;font-family:"DM Sans",sans-serif}
+.sidebar,.topbar{background:#030d07;border-color:#263b2c}
+.brand{color:#f4e9c8}.brand b{font:500 30px Georgia,serif;letter-spacing:1px}.brand small{color:#c5a64e;letter-spacing:3px}
+.brand-logo{width:62px;height:62px;flex-basis:62px;border:2px solid #d9ad36;box-shadow:0 0 18px #d5a82d35}
+.side-label{color:#b89c55}.nav-link{color:#c6cbbb}.nav-link:hover,.nav-link.active{background:#102719;color:#f2c34b}.nav-link.active{border:1px solid #b68c2d}
+.help-card{background:#071d11;border-color:#344a36}.help-card b{color:#f1e6c8}.help-card p,.profile small{color:#9eaa9f}.profile{border-color:#344a36}.avatar{background:#18331f;color:#f0c24a}
+.topbar{border-bottom:1px solid #344a36}.breadcrumb,.breadcrumb b{color:#d8d1b9}.breadcrumb span{color:#8e783d}.today{color:#a9b2a7}
+.primary-btn{background:linear-gradient(180deg,#f8d36c,#e7ad2e);color:#171006;box-shadow:none;border:1px solid #f4cb59}.primary-btn:hover{background:#ffda72;color:#171006}
+.icon-btn,.mobile-menu,.outline-btn,.mini-btn,select{background:#06150c;color:#e9e3ce;border-color:#354b35}
+.page-heading h1,.panel-head h2,.modal-head h2,.report-card h3{font-family:Georgia,"Times New Roman",serif;color:#f2e8ce}
+.eyebrow{color:#c2a34d}#pageSub{color:#9ca99f}
+.stat-card,.panel{background:#061b10;border-color:#354b35;box-shadow:none;border-radius:17px}
+.stat-top{color:#9ba99e;font-weight:500}.stat-card strong{font:700 27px Georgia,serif;color:#e8b83e;letter-spacing:0}
+.stat-card small{color:#87978a}.stat-icon{background:#102a19;color:#e9bb46}
+.overview-grid{grid-template-columns:1fr}.soft-tag{background:#102719;color:#c9ad5d}
+.bar-chart{align-items:flex-end}.bar-group{gap:8px}.bar-pair{height:150px}.bar{background:#d2ae55;border-radius:4px 4px 0 0}.bar.out{background:#04b85d}.bar-label{color:#9aa79b}
+.status-line{color:#e4dec9}.progress{background:#1c3022}.progress i{background:#dcb447}.progress.green-bar i{background:#0ab75c}.progress.gray-bar i{background:#657767}
+thead{background:#081c11}th{color:#a8b29f}td{color:#e0ddcf;border-top-color:#293e2d}.borrower-name,.money{color:#f0e8d5}.borrower-id{color:#9da99d}.borrower-avatar{background:#183522;color:#efc24a}
+.status-pill.active{background:#103a25;color:#7be0a5}.status-pill.closed{background:#26342a;color:#c4cbbf}.status-pill.overdue{background:#4b1717;color:#ff9a91}
+.search{border-color:#354b35}.search input{background:transparent;color:#f2ead7}.search input::placeholder{color:#829184}
+.report-card{border-color:#354b35;background:#071b10}.report-card p{color:#a0aa9f}.report-symbol{background:#17331f;color:#e7b743}
+.modal{background:#06190f;border:1px solid #b68e36;color:#f3edda}.modal-head h2{color:#f4e9cd}.close-btn{background:#183020;color:#f0d17c}
+.form-grid label,#actionFields label{color:#e5dec9}.form-grid input,.form-grid select,.form-grid textarea,#actionFields input,#actionFields select{background:#020b06;color:#f2ead7;border-color:#3a4b32}.form-grid input:focus,.form-grid textarea:focus,#actionFields input:focus{border-color:#e3b63e;box-shadow:0 0 0 3px #e3b63e22}
+.estimate{background:#132b1a;color:#eac45c}.upload-label{background:#07190e;border-color:#5c5731}.receipt-preview{border-color:#354b35;color:#d6d0bd}
+.toast{background:#e8b83e;color:#160f04}.footer{color:#87968a}
+.overdue-row{background:#29100f}.overdue-row td{border-top-color:#542624}.delete-closed-btn{background:#2b1110;color:#ffaaa1;border-color:#66302c}
+@media(max-width:760px){.sidebar{background:#030d07}.brand{padding-bottom:22px}.brand b{font-size:28px}.topbar{background:#030d07}.page{padding:24px 15px}.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stat-card{padding:17px 15px}.stat-card strong{font-size:23px}.panel{padding:17px}.table-panel{padding:0}.table-head{padding:18px}.modal{background:#06190f}}
