@@ -12,13 +12,13 @@
 </head>
 <body>
   <div class="lock-screen" id="appLock">
-    <form class="lock-card" id="loginForm">
+    <form class="lock-card" id="loginForm" autocomplete="off">
       <img src="assets/aun-logo.jpg" alt="AUN emblem" class="lock-logo">
       <div class="lock-eyebrow">AUNV LOANS</div>
 <h1>Welcome back</h1>
       <p>Sign in to access your lending workspace.</p>
-      <label>Username<input id="lockUsername" autocomplete="username" required placeholder="Enter username"></label>
-      <label>Password<input id="lockPassword" type="password" autocomplete="current-password" required placeholder="Enter password"></label>
+      <label>Username<input id="lockUsername" name="aunv-login-id" type="text" autocomplete="new-password" autocapitalize="none" spellcheck="false" required placeholder="Enter username"></label>
+      <label>Password<input id="lockPassword" name="aunv-login-secret" type="password" autocomplete="new-password" required placeholder="Enter password"></label>
       <p class="lock-error" id="lockError" role="alert" hidden>Incorrect username or password. Please try again.</p>
       <button class="primary-btn lock-submit" type="submit">Unlock dashboard</button>
       <small>Basic app lock · Not server-side security.</small>
