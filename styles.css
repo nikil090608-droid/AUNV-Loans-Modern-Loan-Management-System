@@ -72,3 +72,114 @@ thead{background:#081c11}th{color:#a8b29f}td{color:#e0ddcf;border-top-color:#293
 @media(max-width:480px){.lock-card{padding:26px 22px}}
 
 .attachment-options{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}.attachment-choice{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:10px 14px;cursor:pointer;overflow:hidden}.attachment-choice input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+
+
+/* Mobile-first usability improvements */
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+button,.nav-link,.outline-btn,.mini-btn{touch-action:manipulation}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #e8b83e;outline-offset:2px}
+@media(max-width:760px){
+  body{font-size:14px;overflow-x:hidden}
+  .sidebar{z-index:30;width:min(82vw,300px);padding:22px 16px;overflow-y:auto;overscroll-behavior:contain}
+  .sidebar.open{box-shadow:18px 0 55px #0009}
+  .brand{padding:0 8px 24px}
+  .brand-logo{width:52px;height:52px;flex-basis:52px}
+  .brand b{font-size:25px}
+  .nav{gap:7px}
+  .nav-link{min-height:46px;padding:12px 14px;font-size:13px;border-radius:11px}
+  .nav-link span{font-size:19px}
+  .side-label-spaced{margin-top:22px}
+  .main{width:100%;min-width:0}
+  .topbar{height:auto;min-height:62px;padding:10px 12px;gap:8px;flex-wrap:nowrap}
+  .mobile-menu{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;font-size:20px;border-radius:11px}
+  .breadcrumb{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .top-actions{gap:6px;flex:0 0 auto}
+  .top-actions #changePasswordBtn,.top-actions #lockNow{font-size:0;width:38px;height:38px;padding:0;display:grid;place-items:center}
+  .top-actions #changePasswordBtn:after{content:"⚿";font-size:17px}
+  .top-actions #lockNow:after{content:"◉";font-size:16px}
+  .top-actions .icon-btn{display:none}
+  .top-actions #addTop{min-height:40px;padding:9px 11px;font-size:11px;white-space:nowrap}
+  .page{padding:20px 12px calc(28px + env(safe-area-inset-bottom))}
+  .page-heading{gap:10px;align-items:center;margin-bottom:18px}
+  .page-heading h1{font-size:23px;line-height:1.15}
+  #pageSub{font-size:11px;line-height:1.45;max-width:230px}
+  .heading-add{min-height:40px;white-space:nowrap;font-size:10px;padding:9px 11px}
+  .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:13px}
+  .stat-card{min-width:0;padding:14px 12px;border-radius:14px}
+  .stat-top{gap:5px;align-items:flex-start;font-size:10px;line-height:1.35}
+  .stat-icon{width:26px;height:26px;flex:0 0 26px;font-size:13px}
+  .stat-card strong{font-size:clamp(17px,5vw,22px);line-height:1.15;overflow-wrap:anywhere;margin:11px 0 5px}
+  .stat-card small{font-size:9px;line-height:1.35;display:block}
+  .overview-grid{grid-template-columns:minmax(0,1fr);gap:0}
+  .panel{padding:15px;border-radius:14px;margin-bottom:13px}
+  .panel-head{gap:8px;margin-bottom:14px}
+  .panel-head h2{font-size:14px}
+  .panel-head p{font-size:10px;line-height:1.4}
+  .chart-wrap{height:155px;overflow:hidden}
+  .bar-chart{gap:5px;padding-inline:0}
+  .bar-pair{height:120px;gap:3px}
+  .bar{width:min(20px,42%)}
+  .bar-label{font-size:8px}
+  .status-summary{gap:13px}
+  .table-panel{padding:0;overflow:hidden}
+  .table-head{padding:15px;gap:12px}
+  .table-tools{display:grid;grid-template-columns:minmax(0,1fr) auto;width:100%;gap:8px}
+  .search{height:42px;min-width:0;width:100%}
+  .search input{font-size:12px;min-width:0}
+  .table-tools select{height:42px;max-width:none;font-size:11px}
+  .table-tools #exportBtn{grid-column:1/-1;min-height:40px}
+  .table-scroll{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+  table{min-width:700px}
+  th{font-size:9px;padding:12px 11px}
+  td{font-size:11px;padding:13px 11px}
+  td:first-child,th:first-child{padding-left:14px}
+  .mini-btn,.outline-btn{min-height:36px}
+  .row-actions{gap:6px}
+  .row-actions .mini-btn{padding:7px 9px}
+  .report-cards{grid-template-columns:1fr;gap:10px}
+  .report-card{padding:16px}
+  .report-card p{min-height:0}
+  .footer{gap:8px;flex-wrap:wrap;line-height:1.5}
+  .modal-backdrop{place-items:end center;padding:0;z-index:50}
+  .modal{width:100%;max-width:none;max-height:min(92dvh,900px);border-radius:20px 20px 0 0;padding:20px 16px calc(18px + env(safe-area-inset-bottom));overflow-y:auto}
+  .compact-modal{width:100%}
+  .modal-head{margin-bottom:17px}
+  .modal-head h2{font-size:18px}
+  .form-grid{grid-template-columns:1fr 1fr;gap:12px}
+  .form-grid label,#actionFields label{font-size:11px;min-width:0}
+  .form-grid input,.form-grid select,.form-grid textarea,#actionFields input,#actionFields select{min-height:44px;font-size:14px;padding:11px 12px;border-radius:9px}
+  .form-grid textarea{min-height:76px}
+  .upload-label{padding:13px}
+  .attachment-options{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .attachment-choice{min-height:48px;padding:10px 7px;font-size:11px;text-align:center}
+  .estimate{font-size:11px;line-height:1.5}
+  .modal-actions{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom));background:#06190f;padding:12px 0 calc(4px + env(safe-area-inset-bottom));margin-top:16px;z-index:1}
+  .modal-actions button{min-height:44px;flex:1}
+  .toast{left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));text-align:center}
+  .closed-loan-details{grid-template-columns:1fr 1fr;gap:7px 12px}
+}
+@media(max-width:420px){
+  .topbar{padding-inline:9px;gap:6px}
+  .breadcrumb{font-size:10px}
+  .top-actions{gap:4px}
+  .top-actions #changePasswordBtn,.top-actions #lockNow{width:34px;height:36px}
+  .top-actions #addTop{padding:8px 9px;font-size:10px}
+  .page{padding-inline:10px}
+  .page-heading h1{font-size:21px}
+  .heading-add{font-size:9px;padding:8px}
+  .stats-grid{gap:8px}
+  .stat-card{padding:12px 10px}
+  .stat-top{font-size:9px}
+  .stat-card strong{font-size:18px}
+  .panel{padding:13px}
+  .table-head{padding:13px}
+  .form-grid{grid-template-columns:1fr}
+  .form-grid .full{grid-column:auto}
+  .closed-loan-details{grid-template-columns:1fr}
+  .closed-loan-details p:last-child{grid-column:auto}
+}
+@media(min-width:761px) and (max-width:1050px){
+  .page{padding:26px 22px}
+  .topbar{padding-inline:22px}
+  .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
