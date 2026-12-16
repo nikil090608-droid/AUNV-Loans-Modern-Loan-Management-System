@@ -42,7 +42,12 @@ function renderStatus(){
 function renderLoans(){
  const q=$("searchInput").value.toLowerCase(),filter=$("statusFilter").value;
  let list=[...loans].filter(l=>(currentView==="active"?l.status!=="closed":currentView==="closed"?l.status==="closed":true)).filter(l=>filter==="all"||l.status===filter).filter(l=>(l.borrower+" "+l.phone+" "+l.id).toLowerCase().includes(q));
- if(currentView==="overview")list=list.slice(-6).reverse();else list.reverse();
+ // Show the nearest due dates first; loans without a due date stay at the bottom.
+ list.sort((a,b)=>{
+  const da=a.dueDate||"9999-12-31",db=b.dueDate||"9999-12-31";
+  return da.localeCompare(db);
+ });
+ if(currentView==="overview")list=list.slice(0,6);
  $("loanRows").innerHTML=list.map(l=>{const overdue=isOverdue(l);return '<tr class="'+(overdue?"overdue-row":"")+'"><td><div class="borrower-cell"><div class="borrower-avatar">'+escapeHTML(l.borrower.trim().charAt(0).toUpperCase())+'</div><div><div class="borrower-name">'+escapeHTML(l.borrower)+'</div><div class="borrower-id">#'+escapeHTML(l.id.slice(-7))+(l.deposit?' · Deposit: '+escapeHTML(l.deposit):"")+(l.documentScreenshot?' · <button class="mini-btn" data-loan-image="'+l.id+'" type="button">View attachment ↗</button>':"")+'</div></div></div></td><td class="money">'+money(l.principal)+'</td><td>'+money(interestFor(l))+'</td><td class="money">'+money(balance(l))+'</td><td class="'+(overdue?"overdue-date":"")+'">'+dateLabel(l.dueDate)+(overdue?" · OVERDUE":"")+'</td><td><span class="status-pill '+(overdue?"overdue":l.status)+'">'+(overdue?"Overdue":l.status==="closed"?"Closed":"Active")+'</span></td><td><div class="row-actions">'+(l.status==="closed"?'<button class="mini-btn" data-action="viewClosed" data-id="'+l.id+'" title="View closed loan details">View details</button><button class="mini-btn delete-closed-btn" data-action="deleteClosed" data-id="'+l.id+'" title="Delete closed loan">Delete</button>':'<button class="mini-btn" data-action="payment" data-id="'+l.id+'" title="Record payment">＋ Pay</button><button class="mini-btn" data-action="extend" data-id="'+l.id+'" title="Extend loan">↗</button><button class="mini-btn" data-action="edit" data-id="'+l.id+'" title="Edit loan">Edit</button><button class="mini-btn" data-action="more" data-id="'+l.id+'" title="More actions">•••</button>')+'</div></td></tr>'}).join("");
  $("emptyLoans").hidden=list.length>0;
 }
